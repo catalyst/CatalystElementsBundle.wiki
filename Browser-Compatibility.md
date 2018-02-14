@@ -6,6 +6,10 @@ For details on which browsers support which features, check out the following li
 * [ShadowDom v1](https://caniuse.com/#feat=shadowdomv1)
 * [Template Elements](https://caniuse.com/#feat=template)
 
+## Polyfills
+
+As not all browsers people use today have full native support for web components, it is recommend to use a set of polyfills to allow web components to work there too.
+
 [WebComponentsJS](https://github.com/webcomponents/webcomponentsjs) is a set of polyfills that help give support for the features listed above.  
 [ShadyCSS](https://github.com/webcomponents/shadycss) is another polyfill that helps with CSS encapsulation (ShadowDom support).
 
