@@ -49,12 +49,33 @@ For details on which browsers support modules, check out the following link:
 
 A module file is available for each of the catalyst custom elements (*.module.js).
 
-Elements can be imported using their module files like so:
+To use these module files, imported the elements you want from them, then register them like so:
 
 ```html
 <script type="module">
+  // Import the elements from their module file.
   import { CatalystFlipButton } from './node_modules/@catalyst-elements/catalyst-flip-button/dist/catalyst-flip-button.module.js';
   import { CatalystToggleButton } from './node_modules/@catalyst-elements/catalyst-toggle-button/dist/catalyst-toggle-button.module.js';
   import { CatalystToggleSwitch } from './node_modules/@catalyst-elements/catalyst-toggle-switch/dist/catalyst-toggle-switch.module.js';
+
+  /**
+   * Register the elements so they can be used in the DOM.
+   */
+  function registerElements() {
+    CatalystFlipButton.register();
+    CatalystToggleButton.register();
+    CatalystToggleSwitch.register();
+  }
+
+  // If not using web component polyfills or if polyfills are ready, register the elements.
+  if (window.WebComponents === undefined || window.WebComponents.ready) {
+    registerElements();
+  }
+  // Otherwise wait until the polyfills are ready, then register the elements.
+  else {
+    window.addEventListener('WebComponentsReady', () => {
+      registerElements();
+    });
+  }
 </script>
 ```
