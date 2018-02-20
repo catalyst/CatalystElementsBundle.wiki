@@ -53,8 +53,6 @@ For details on which browsers support modules, check out the following link:
 
 A module file is available for each of the catalyst custom elements (*.module.js).
 
-To use these module files, imported the elements you want from them, then register them like so:
-
 ```html
 <script type="module">
   // Import the elements from their module file.
