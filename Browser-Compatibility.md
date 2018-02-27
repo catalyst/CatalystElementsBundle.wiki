@@ -5,6 +5,7 @@ For details on which browsers support which features, check out the following li
 * [Custom Elements v1](https://caniuse.com/#feat=custom-elementsv1)
 * [ShadowDom v1](https://caniuse.com/#feat=shadowdomv1)
 * [Template Elements](https://caniuse.com/#feat=template)
+* [Modules](https://caniuse.com/#feat=es6-module)
 
 ## Polyfills
 
@@ -28,36 +29,67 @@ Then include them on each page (before importing any custom elements):
 
 ## ES5 Support
 
-For older browser that don't support ES6 JavaScript, an ES5 transpiled versions of each element is available (*.es5.min.js).
+When using web components written in es5, you must load the `custom-elements-es5-adapter` file beforehand on all browser that support es6 js. This is because the web components spec specifies that custom elements must be an es6 class. `custom-elements-es5-adapter` allows es5 custom elements to work in es6 environments that are expecting custom elements to follow this spec.
 
-To use the ES5 version of an element, include it's script instead of the ES6 version and make sure each page that uses the component imports these scripts (before importing any custom elements):
+To use the `custom-elements-es5-adapter` simply load its script before loading any es5 elements.
 
 ```html
 <script src="node_modules/@webcomponents/webcomponentsjs/custom-elements-es5-adapter.js"></script>
-<script src="node_modules/@webcomponents/webcomponentsjs/webcomponents-loader.js"></script>
-<script src="node_modules/@webcomponents/shadycss/scoping-shim.min.js"></script>
 ```
 
-Note: `custom-elements-es5-adapter.js` is for modern browser that have support for native custom elements. It makes es5 elements work in es6 environments.  
-In browser that don't have support for es6, a syntax error will be displayed on the console - This is not an issue, it is expected behavior.
+Note: In browser that don't have support for es6, a syntax error will be displayed on the console - This is not an issue, it is expected behavior.
 
-**Do not mix and match ES5 and ES6 elements.**
+Currently es5 and es6 elements cannot be used together. See this [issue](https://github.com/webcomponents/custom-elements/issues/142) for more details.
 
 ## Modules
 
-Modules are a new powerful part of JavaScript.
+Modules are a new powerful part of JavaScript. But as modules are so new, many browser don't have support for them. There are no polyfills available as they cannot implement module behaviour due to modules being a syntax level change in JavaScript.
 
-For details on which browsers support modules, check out the following link:
+However despite this, the recommended way to import Catalyst Elements is to use their module files. Your code should then be passed to a tool such as [Webpack](https://webpack.js.org/) to build a bundle compatible with all modern browsers.
 
-* [Modules](https://caniuse.com/#feat=es6-module)
-
-A module file is available for each of the catalyst custom elements (*.module.js).
+### Example
 
 ```html
-<script type="module">
-  // Import the elements from their module file.
-  import './node_modules/@catalyst-elements/catalyst-flip-button/dist/catalyst-flip-button.module.js';
-  import './node_modules/@catalyst-elements/catalyst-toggle-button/dist/catalyst-toggle-button.module.js';
-  import './node_modules/@catalyst-elements/catalyst-toggle-switch/dist/catalyst-toggle-switch.module.js';
-</script>
+<!-- index.html -->
+<script src="node_modules/@webcomponents/webcomponentsjs/custom-elements-es5-adapter.js"></script>
+<script src="node_modules/@webcomponents/webcomponentsjs/webcomponents-loader.js"></script>
+<script src="node_modules/@webcomponents/shadycss/scoping-shim.min.js"></script>
+
+<script src="dist/custom-elements.bundle.js"></script>
+```
+
+```js
+// custom-elements.js
+import './node_modules/@catalyst-elements/catalyst-flip-button/dist/catalyst-flip-button.js';
+import './node_modules/@catalyst-elements/catalyst-toggle-button/dist/catalyst-toggle-button.js';
+import './node_modules/@catalyst-elements/catalyst-toggle-switch/dist/catalyst-toggle-switch.js';
+```
+
+```js
+// webpack.config.js
+const path = require('path');
+const ClosureCompilerPlugin = require('webpack-closure-compiler');
+
+module.exports = {
+  target: 'web',
+  mode: 'production',
+  entry: {
+    'custom-elements': './custom-elements.js'
+  },
+  output: {
+    path: path.resolve(__dirname, 'dist'),
+    filename: '[name].bundle.js',
+  },
+  plugins: [
+    new ClosureCompilerPlugin({
+      compiler: {
+        language_in: 'ECMASCRIPT6',
+        language_out: 'ECMASCRIPT5',
+        compilation_level: 'SIMPLE',
+        assume_function_wrapper: true,
+        output_wrapper: '(function(){%output%}).call(this)'
+      }
+    })
+  ]
+};
 ```
