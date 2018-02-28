@@ -1,6 +1,8 @@
+## Modules
+
 The recommended way to import Catalyst Elements is to use their module files. Your code should then be passed to a tool such as [Webpack](https://webpack.js.org/) to build a bundle compatible with all modern browsers. See the example below on how this can be done.
 
-## Example
+### Example
 
 ```html
 <!-- index.html -->
