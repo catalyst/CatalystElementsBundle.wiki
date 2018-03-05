@@ -1,1 +1,1 @@
-Welcome to the CatalystElements wiki!
+This wiki has been move to [CatalystElements](https://github.com/catalyst/CatalystElements/wiki).
